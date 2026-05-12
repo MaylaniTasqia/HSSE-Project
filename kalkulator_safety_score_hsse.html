@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Kalkulator Safety Score — HSSE Pertamina</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:        #0D0F12;
+  --bg2:       #131619;
+  --bg3:       #1A1E24;
+  --bg4:       #21262F;
+  --panel:     #181C22;
+  --border:    rgba(255,255,255,0.06);
+  --border2:   rgba(255,255,255,0.12);
+  --red:       #E8001D;
+  --red2:      #FF2D44;
+  --red-dim:   rgba(232,0,29,0.08);
+  --gold:      #D4A017;
+  --gold-dim:  rgba(212,160,23,0.1);
+  --green:     #00D68F;
+  --green-dim: rgba(0,214,143,0.08);
+  --amber:     #FFA500;
+  --amber-dim: rgba(255,165,0,0.08);
+  --orange:    #FF6B35;
+  --orange-dim:rgba(255,107,53,0.08);
+  --danger:    #FF3B3B;
+  --danger-dim:rgba(255,59,59,0.08);
+  --text:      #E8EAF0;
+  --muted:     #6B7280;
+  --muted2:    #3D4451;
+  --cyan:      #00C9FF;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Rajdhani',sans-serif;
+  font-size:15px;
+  line-height:1.5;
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* SCAN LINE EFFECT */
+body::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  background:repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(0,0,0,0.03) 2px,
+    rgba(0,0,0,0.03) 4px
+  );
+  pointer-events:none;
+  z-index:1000;
+}
+
+/* GRID BACKGROUND */
+body::after{
+  content:'';
+  position:fixed;
+  inset:0;
+  background-image:
+    linear-gradient(rgba(0,201,255,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,201,255,0.02) 1px, transparent 1px);
+  background-size:40px 40px;
+  pointer-events:none;
+}
+
+/* HEADER */
+.header{
+  background:var(--bg2);
+  border-bottom:1px solid var(--border2);
+  padding:0 2rem;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  height:60px;
+  position:relative;
+}
+.header::after{
+  content:'';
+  position:absolute;
+  bottom:0;left:0;right:0;
+  height:1px;
+  background:linear-gradient(90deg, transparent, var(--red) 20%, var(--red) 80%, transparent);
+  opacity:0.4;
+}
+.hdr-brand{display:flex;align-items:center;gap:12px;}
+.hdr-logo{
+  width:32px;height:32px;
+  background:var(--red);
+  clip-path:polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+  display:flex;align-items:center;justify-content:center;
+  position:relative;
+}
+.hdr-logo::after{
+  content:'P';
+  font-family:'Orbitron',monospace;
+  font-size:13px;font-weight:900;color:white;
+  position:absolute;
+}
+.hdr-title{
+  font-family:'Orbitron',monospace;
+  font-size:13px;font-weight:700;
+  letter-spacing:2px;
+  color:var(--text);
+}
+.hdr-sub{
+  font-family:'Share Tech Mono',monospace;
+  font-size:10px;
+  color:var(--muted);
+  letter-spacing:1px;
+  margin-top:1px;
+}
+.hdr-status{
+  display:flex;align-items:center;gap:20px;
+}
+.status-chip{
+  display:flex;align-items:center;gap:6px;
+  font-family:'Share Tech Mono',monospace;
+  font-size:10px;
+  color:var(--muted);
+  letter-spacing:1px;
+}
+.s-dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--green);
+  box-shadow:0 0 6px var(--green);
+  animation:blink 2s infinite;
+}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0.3;}}
+.block-ticker{
+  font-family:'Share Tech Mono',monospace;
+  font-size:10px;color:var(--muted);
+  letter-spacing:1px;
+}
+
+/* MAIN LAYOUT */
+.main{
+  display:grid;
+  grid-template-columns:1fr 380px;
+  gap:0;
+  min-height:calc(100vh - 60px);
+}
+
+/* LEFT — CALCULATOR */
+.calc-panel{
+  padding:2rem;
+  display:flex;
+  flex-direction:column;
+  gap:1.5rem;
+  border-right:1px solid var(--border);
+}
+
+/* SECTION HEADER */
+.sec-hdr{
+  display:flex;align-items:center;gap:10px;
+  margin-bottom:12px;
+}
+.sec-line{height:1px;flex:1;background:var(--border2);}
+.sec-label{
+  font-family:'Orbitron',monospace;
+  font-size:10px;font-weight:600;
+  letter-spacing:3px;
+  color:var(--muted);
+  text-transform:uppercase;
+  white-space:nowrap;
+}
+
+/* INPUT GROUP */
+.input-group{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:6px;
+  overflow:hidden;
+}
+.ig-header{
+  padding:10px 16px;
+  background:var(--bg3);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.ig-title{
+  font-family:'Orbitron',monospace;
+  font-size:11px;font-weight:600;
+  letter-spacing:1.5px;
+  color:var(--text);
+}
+.ig-weight{
+  font-family:'Share Tech Mono',monospace;
+  font-size:10px;
+  color:var(--gold);
+  background:var(--gold-dim);
+  border:1px solid rgba(212,160,23,0.2);
+  padding:2px 8px;border-radius:3px;
+}
+.ig-body{padding:16px;}
+
+/* SLIDER */
+.slider-wrap{position:relative;}
+.slider-top{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:10px;
+}
+.slider-label{
+  font-size:13px;font-weight:500;
+  color:var(--muted);
+  letter-spacing:0.5px;
+}
+.slider-val-box{
+  display:flex;align-items:baseline;gap:3px;
+}
+.slider-num{
+  font-family:'Orbitron',monospace;
+  font-size:24px;font-weight:700;
+  color:var(--text);
+  min-width:3ch;
+  text-align:right;
+  transition:color 0.3s;
+}
+.slider-max{
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;color:var(--muted);
+}
+
+/* CUSTOM RANGE */
+input[type=range]{
+  -webkit-appearance:none;
+  width:100%;height:4px;
+  border-radius:2px;
+  outline:none;
+  cursor:pointer;
+  margin:8px 0;
+}
+input[type=range]::-webkit-slider-track{
+  height:4px;border-radius:2px;
+  background:var(--bg4);
+}
+input[type=range].r-k::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:18px;height:18px;border-radius:50%;
+  background:var(--cyan);
+  box-shadow:0 0 10px rgba(0,201,255,0.5);
+  cursor:pointer;border:2px solid var(--bg);
+}
+input[type=range].r-c::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:18px;height:18px;border-radius:50%;
+  background:var(--gold);
+  box-shadow:0 0 10px rgba(212,160,23,0.5);
+  cursor:pointer;border:2px solid var(--bg);
+}
+input[type=range].r-i::-webkit-slider-thumb{
+  -webkit-appearance:none;
+  width:18px;height:18px;border-radius:50%;
+  background:var(--red2);
+  box-shadow:0 0 10px rgba(255,45,68,0.5);
+  cursor:pointer;border:2px solid var(--bg);
+}
+
+/* TRACK FILL */
+.track-fill{
+  position:absolute;
+  height:4px;border-radius:2px;
+  top:50%;transform:translateY(-50%);
+  pointer-events:none;
+  transition:width 0.1s;
+}
+
+/* SEGMENT TICKS */
+.ticks{
+  display:flex;justify-content:space-between;
+  padding:0 1px;
+  margin-top:4px;
+}
+.tick{
+  font-family:'Share Tech Mono',monospace;
+  font-size:9px;
+  color:var(--muted2);
+  letter-spacing:0;
+}
+
+/* INCIDENT COUNTER */
+.incident-wrap{
+  display:flex;align-items:center;gap:12px;
+}
+.inc-btn{
+  width:40px;height:40px;
+  background:var(--bg4);
+  border:1px solid var(--border2);
+  border-radius:4px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:20px;font-weight:300;
+  color:var(--text);
+  cursor:pointer;
+  transition:background 0.15s,border-color 0.15s;
+  user-select:none;
+  flex-shrink:0;
+}
+.inc-btn:hover{background:var(--bg3);border-color:var(--border2);}
+.inc-btn.dec:hover{border-color:var(--red);color:var(--red);}
+.inc-btn.inc:hover{border-color:var(--green);color:var(--green);}
+.inc-display{
+  flex:1;
+  background:var(--bg);
+  border:1px solid var(--border2);
+  border-radius:4px;
+  padding:8px 16px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.inc-num{
+  font-family:'Orbitron',monospace;
+  font-size:28px;font-weight:700;
+  color:var(--text);
+  transition:color 0.3s;
+}
+.inc-penalty{
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;
+  text-align:right;
+}
+.inc-penalty-lbl{color:var(--muted);display:block;}
+.inc-penalty-val{color:var(--red);display:block;font-size:14px;}
+
+/* INCIDENT DOTS */
+.inc-dots{
+  display:flex;gap:6px;flex-wrap:wrap;
+  margin-top:10px;
+}
+.inc-dot{
+  width:10px;height:10px;border-radius:50%;
+  background:var(--border2);
+  transition:background 0.2s,box-shadow 0.2s;
+}
+.inc-dot.active{
+  background:var(--red2);
+  box-shadow:0 0 6px rgba(255,45,68,0.6);
+}
+
+/* FORMULA DISPLAY */
+.formula-block{
+  background:var(--bg);
+  border:1px solid var(--border2);
+  border-radius:6px;
+  padding:16px;
+  font-family:'Share Tech Mono',monospace;
+  font-size:12px;
+}
+.formula-line{
+  display:flex;align-items:center;
+  gap:8px;
+  color:var(--muted);
+  margin-bottom:8px;
+}
+.formula-line:last-child{margin-bottom:0;}
+.f-key{color:var(--muted);min-width:90px;}
+.f-eq{color:var(--muted2);}
+.f-part{color:var(--cyan);}
+.f-op{color:var(--muted2);}
+.f-penalty-part{color:var(--red);}
+.f-result{
+  color:var(--text);
+  font-size:14px;font-weight:500;
+}
+.f-divider{
+  height:1px;background:var(--border);
+  margin:10px 0;
+}
+
+/* RIGHT — RESULT PANEL */
+.result-panel{
+  background:var(--bg2);
+  display:flex;
+  flex-direction:column;
+}
+
+/* BIG SCORE */
+.score-display{
+  padding:2rem;
+  border-bottom:1px solid var(--border);
+  text-align:center;
+  position:relative;
+  overflow:hidden;
+}
+.score-display::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:radial-gradient(ellipse at center, var(--score-glow,rgba(0,214,143,0.06)) 0%, transparent 70%);
+  transition:background 0.5s;
+  pointer-events:none;
+}
+.score-kicker{
+  font-family:'Orbitron',monospace;
+  font-size:9px;
+  letter-spacing:4px;
+  color:var(--muted);
+  text-transform:uppercase;
+  margin-bottom:12px;
+}
+.score-ring{
+  width:160px;height:160px;
+  margin:0 auto 16px;
+  position:relative;
+}
+.score-ring svg{transform:rotate(-90deg);}
+.score-ring-track{stroke:var(--bg4);}
+.score-ring-fill{
+  transition:stroke-dashoffset 0.8s cubic-bezier(0.4,0,0.2,1), stroke 0.5s;
+  stroke-linecap:round;
+}
+.score-center{
+  position:absolute;
+  inset:0;
+  display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+}
+.score-big{
+  font-family:'Orbitron',monospace;
+  font-size:46px;font-weight:900;
+  line-height:1;
+  transition:color 0.5s;
+}
+.score-denom{
+  font-family:'Share Tech Mono',monospace;
+  font-size:12px;color:var(--muted);
+  margin-top:2px;
+}
+.risk-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:6px 16px;
+  border-radius:3px;
+  font-family:'Orbitron',monospace;
+  font-size:11px;font-weight:700;
+  letter-spacing:1.5px;
+  text-transform:uppercase;
+  transition:background 0.4s,color 0.4s,border-color 0.4s;
+  border:1px solid;
+}
+
+/* BREAKDOWN */
+.breakdown{
+  padding:1.5rem;
+  border-bottom:1px solid var(--border);
+  display:flex;flex-direction:column;gap:12px;
+}
+.bk-row{
+  display:flex;align-items:center;gap:10px;
+}
+.bk-label{
+  font-family:'Share Tech Mono',monospace;
+  font-size:11px;
+  color:var(--muted);
+  width:90px;flex-shrink:0;
+}
+.bk-bar-bg{
+  flex:1;height:6px;
+  background:var(--bg4);
+  border-radius:3px;overflow:hidden;
+}
+.bk-bar{
+  height:100%;border-radius:3px;
+  transition:width 0.6s cubic-bezier(0.4,0,0.2,1);
+}
+.bk-val{
+  font-family:'Orbitron',monospace;
+  font-size:13px;font-weight:600;
+  min-width:36px;text-align:right;
+}
+
+/* RISK ZONES */
+.risk-zones{
+  padding:1.5rem;
+  border-bottom:1px solid var(--border);
+}
+.rz-title{
+  font-family:'Orbitron',monospace;
+  font-size:9px;letter-spacing:3px;
+  color:var(--muted);margin-bottom:12px;
+  text-transform:uppercase;
+}
+.rz-item{
+  display:flex;align-items:center;gap:10px;
+  padding:8px 10px;
+  border-radius:4px;
+  margin-bottom:6px;
+  border:1px solid transparent;
+  transition:background 0.3s,border-color 0.3s;
+  cursor:default;
+}
+.rz-item.active{border-color:currentColor;}
+.rz-dot{
+  width:8px;height:8px;border-radius:50%;flex-shrink:0;
+  transition:box-shadow 0.3s;
+}
+.rz-item.active .rz-dot{box-shadow:0 0 8px currentColor;}
+.rz-range{
+  font-family:'Share Tech Mono',monospace;
+  font-size:10px;color:var(--muted);
+  margin-left:auto;flex-shrink:0;
+}
+.rz-label{font-size:12px;font-weight:600;}
+.rz-action{font-size:11px;color:var(--muted);}
+
+/* REKOMENDASI */
+.rekomendasi{
+  padding:1.5rem;
+  flex:1;
+}
+.rek-title{
+  font-family:'Orbitron',monospace;
+  font-size:9px;letter-spacing:3px;
+  color:var(--muted);margin-bottom:12px;
+  text-transform:uppercase;
+}
+.rek-card{
+  border:1px solid var(--border);
+  border-radius:6px;
+  padding:14px;
+  transition:background 0.4s,border-color 0.4s;
+}
+.rek-icon{
+  font-size:20px;margin-bottom:8px;
+}
+.rek-head{
+  font-family:'Orbitron',monospace;
+  font-size:12px;font-weight:700;
+  margin-bottom:6px;
+  transition:color 0.4s;
+}
+.rek-body{
+  font-size:13px;color:var(--muted);
+  line-height:1.65;
+}
+
+/* TX SIMULATE */
+.tx-panel{
+  margin:0 1.5rem 1.5rem;
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:6px;
+  overflow:hidden;
+}
+.tx-head{
+  background:var(--bg3);
+  border-bottom:1px solid var(--border);
+  padding:8px 12px;
+  display:flex;align-items:center;gap:6px;
+}
+.tx-head-label{
+  font-family:'Share Tech Mono',monospace;
+  font-size:10px;letter-spacing:1px;color:var(--muted);
+}
+.tx-body{
+  padding:10px 12px;
+  font-family:'Share Tech Mono',monospace;
+  font-size:10px;
+  color:var(--muted);
+  line-height:2;
+}
+.tx-key{color:var(--muted);}
+.tx-val{color:var(--text);}
+.tx-hash{color:var(--cyan);font-size:9px;}
+.tx-ok{color:var(--green);}
+
+/* SIMULATE BTN */
+.sim-btn{
+  margin:0 1.5rem 1.5rem;
+  width:calc(100% - 3rem);
+  padding:12px;
+  background:var(--red);
+  color:white;
+  border:none;border-radius:4px;
+  font-family:'Orbitron',monospace;
+  font-size:12px;font-weight:700;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  cursor:pointer;
+  transition:opacity 0.15s,transform 0.1s;
+  position:relative;
+  overflow:hidden;
+}
+.sim-btn::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:rgba(255,255,255,0.1);
+  transform:translateX(-100%);
+  transition:transform 0.3s;
+}
+.sim-btn:hover::after{transform:translateX(100%);}
+.sim-btn:hover{opacity:0.9;}
+.sim-btn:active{transform:scale(0.98);}
+
+/* ANIMATIONS */
+@keyframes fadeInUp{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:translateY(0);}}
+@keyframes scanIn{from{opacity:0;letter-spacing:6px;}to{opacity:1;letter-spacing:inherit;}}
+@keyframes numFlip{0%{transform:rotateX(90deg);opacity:0;}100%{transform:rotateX(0);opacity:1;}}
+
+.header{animation:fadeInUp 0.5s ease both;}
+.calc-panel > *{animation:fadeInUp 0.5s ease both;}
+.calc-panel > *:nth-child(1){animation-delay:0.05s;}
+.calc-panel > *:nth-child(2){animation-delay:0.1s;}
+.calc-panel > *:nth-child(3){animation-delay:0.15s;}
+.calc-panel > *:nth-child(4){animation-delay:0.2s;}
+.result-panel > *{animation:fadeInUp 0.5s 0.25s ease both;}
+
+.flip{animation:numFlip 0.25s ease both;}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="hdr-brand">
+    <div class="hdr-logo"></div>
+    <div>
+      <div class="hdr-title">SAFETY SCORE CALCULATOR</div>
+      <div class="hdr-sub">HSSE COMPLIANCE ENGINE · PERTAMINA BLOCKCHAIN SYSTEM</div>
+    </div>
+  </div>
+  <div class="hdr-status">
+    <div class="status-chip"><div class="s-dot"></div><span>CHAIN LIVE</span></div>
+    <div class="block-ticker" id="block-ticker">BLOCK #21,851,204</div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- LEFT: CALCULATOR INPUTS -->
+  <div class="calc-panel">
+
+    <!-- INPUT K -->
+    <div>
+      <div class="sec-hdr">
+        <div class="sec-label">Variabel K — Kompetensi KSAO</div>
+        <div class="sec-line"></div>
+      </div>
+      <div class="input-group">
+        <div class="ig-header">
+          <div class="ig-title">KSAO COMPETENCY SCORE</div>
+          <div class="ig-weight">BOBOT 40%</div>
+        </div>
+        <div class="ig-body">
+          <div class="slider-wrap">
+            <div class="slider-top">
+              <div class="slider-label">Nilai Kompetensi Pekerja</div>
+              <div class="slider-val-box">
+                <span class="slider-num" id="val-k" style="color:var(--cyan);">75</span>
+                <span class="slider-max">/ 100</span>
+              </div>
+            </div>
+            <input type="range" class="r-k" min="0" max="100" value="75" id="sl-k" oninput="update()"/>
+            <div class="ticks">
+              <span class="tick">0</span><span class="tick">25</span><span class="tick">50</span><span class="tick">75</span><span class="tick">100</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INPUT C -->
+    <div>
+      <div class="sec-hdr">
+        <div class="sec-label">Variabel C — Kepatuhan APD</div>
+        <div class="sec-line"></div>
+      </div>
+      <div class="input-group">
+        <div class="ig-header">
+          <div class="ig-title">APD COMPLIANCE SCORE</div>
+          <div class="ig-weight">BOBOT 40%</div>
+        </div>
+        <div class="ig-body">
+          <div class="slider-wrap">
+            <div class="slider-top">
+              <div class="slider-label">Tingkat Kepatuhan Prosedur</div>
+              <div class="slider-val-box">
+                <span class="slider-num" id="val-c" style="color:var(--gold);">80</span>
+                <span class="slider-max">/ 100</span>
+              </div>
+            </div>
+            <input type="range" class="r-c" min="0" max="100" value="80" id="sl-c" oninput="update()"/>
+            <div class="ticks">
+              <span class="tick">0</span><span class="tick">25</span><span class="tick">50</span><span class="tick">75</span><span class="tick">100</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- INPUT INCIDENT -->
+    <div>
+      <div class="sec-hdr">
+        <div class="sec-label">Variabel I — Jumlah Insiden</div>
+        <div class="sec-line"></div>
+      </div>
+      <div class="input-group">
+        <div class="ig-header">
+          <div class="ig-title">INCIDENT PENALTY COUNT</div>
+          <div class="ig-weight" style="color:var(--red);background:var(--red-dim);border-color:rgba(232,0,29,0.2);">−10 / INSIDEN</div>
+        </div>
+        <div class="ig-body">
+          <div class="incident-wrap">
+            <div class="inc-btn dec" onclick="changeInc(-1)">−</div>
+            <div class="inc-display">
+              <span class="inc-num" id="val-i">0</span>
+              <div class="inc-penalty">
+                <span class="inc-penalty-lbl">PENALTI</span>
+                <span class="inc-penalty-val" id="penalty-val">−0 pts</span>
+              </div>
+            </div>
+            <div class="inc-btn inc" onclick="changeInc(1)">+</div>
+          </div>
+          <div class="inc-dots" id="inc-dots">
+            <div class="inc-dot"></div><div class="inc-dot"></div><div class="inc-dot"></div>
+            <div class="inc-dot"></div><div class="inc-dot"></div><div class="inc-dot"></div>
+            <div class="inc-dot"></div><div class="inc-dot"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FORMULA -->
+    <div>
+      <div class="sec-hdr">
+        <div class="sec-label">Formula Kalkulasi</div>
+        <div class="sec-line"></div>
+      </div>
+      <div class="formula-block">
+        <div class="formula-line">
+          <span class="f-key">baseScore</span>
+          <span class="f-eq">=</span>
+          <span class="f-part">(<span id="fk">75</span> × 0.4)</span>
+          <span class="f-op">+</span>
+          <span class="f-part">(<span id="fc">80</span> × 0.4)</span>
+          <span class="f-eq">=</span>
+          <span class="f-result" id="fbase">62.0</span>
+        </div>
+        <div class="formula-line">
+          <span class="f-key">penalty</span>
+          <span class="f-eq">=</span>
+          <span class="f-penalty-part"><span id="fi">0</span> × 10</span>
+          <span class="f-eq">=</span>
+          <span class="f-penalty-part" id="fpen">0</span>
+        </div>
+        <div class="f-divider"></div>
+        <div class="formula-line">
+          <span class="f-key">finalScore</span>
+          <span class="f-eq">=</span>
+          <span style="color:var(--muted);">max(0, <span id="fbase2">62.0</span> − <span id="fpen2">0</span>)</span>
+          <span class="f-eq">=</span>
+          <span class="f-result" id="fresult" style="font-size:16px;color:var(--green);">62</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /calc-panel -->
+
+  <!-- RIGHT: RESULT PANEL -->
+  <div class="result-panel">
+
+    <!-- BIG SCORE -->
+    <div class="score-display" id="score-display">
+      <div class="score-kicker">SAFETY FINAL SCORE</div>
+      <div class="score-ring">
+        <svg width="160" height="160" viewBox="0 0 160 160">
+          <circle class="score-ring-track" cx="80" cy="80" r="68" fill="none" stroke-width="8"/>
+          <circle class="score-ring-fill" id="ring-fill" cx="80" cy="80" r="68" fill="none" stroke-width="8"
+            stroke-dasharray="427" stroke-dashoffset="160" stroke="var(--green)"/>
+        </svg>
+        <div class="score-center">
+          <div class="score-big" id="big-score" style="color:var(--green);">62</div>
+          <div class="score-denom">/ 80 MAX</div>
+        </div>
+      </div>
+      <div class="risk-badge" id="risk-badge" style="color:var(--amber);background:var(--amber-dim);border-color:var(--amber);">
+        ◆ MEDIUM RISK
+      </div>
+    </div>
+
+    <!-- BREAKDOWN BARS -->
+    <div class="breakdown">
+      <div class="bk-row">
+        <div class="bk-label">KSAO (K×40%)</div>
+        <div class="bk-bar-bg"><div class="bk-bar" id="bar-k" style="background:var(--cyan);width:75%;"></div></div>
+        <div class="bk-val" id="bv-k" style="color:var(--cyan);">30.0</div>
+      </div>
+      <div class="bk-row">
+        <div class="bk-label">APD (C×40%)</div>
+        <div class="bk-bar-bg"><div class="bk-bar" id="bar-c" style="background:var(--gold);width:80%;"></div></div>
+        <div class="bk-val" id="bv-c" style="color:var(--gold);">32.0</div>
+      </div>
+      <div class="bk-row">
+        <div class="bk-label">PENALTI</div>
+        <div class="bk-bar-bg"><div class="bk-bar" id="bar-p" style="background:var(--red);width:0%;"></div></div>
+        <div class="bk-val" id="bv-p" style="color:var(--red);">−0</div>
+      </div>
+    </div>
+
+    <!-- RISK ZONES -->
+    <div class="risk-zones">
+      <div class="rz-title">Risk Level Zones</div>
+      <div class="rz-item" id="rz-low" style="color:var(--green);">
+        <div class="rz-dot" style="background:var(--green);"></div>
+        <div>
+          <div class="rz-label">LOW RISK</div>
+          <div class="rz-action">Kontrak disetujui</div>
+        </div>
+        <div class="rz-range">70 – 80</div>
+      </div>
+      <div class="rz-item active" id="rz-med" style="color:var(--amber);">
+        <div class="rz-dot" style="background:var(--amber);"></div>
+        <div>
+          <div class="rz-label">MEDIUM RISK</div>
+          <div class="rz-action">Monitor & pembinaan</div>
+        </div>
+        <div class="rz-range">50 – 69</div>
+      </div>
+      <div class="rz-item" id="rz-high" style="color:var(--orange);">
+        <div class="rz-dot" style="background:var(--orange);"></div>
+        <div>
+          <div class="rz-label">HIGH RISK</div>
+          <div class="rz-action">Tindakan korektif</div>
+        </div>
+        <div class="rz-range">30 – 49</div>
+      </div>
+      <div class="rz-item" id="rz-crit" style="color:var(--danger);">
+        <div class="rz-dot" style="background:var(--danger);"></div>
+        <div>
+          <div class="rz-label">CRITICAL RISK</div>
+          <div class="rz-action">Tangguhkan kontrak</div>
+        </div>
+        <div class="rz-range">0 – 29</div>
+      </div>
+    </div>
+
+    <!-- REKOMENDASI -->
+    <div class="rekomendasi">
+      <div class="rek-title">Rekomendasi Sistem</div>
+      <div class="rek-card" id="rek-card">
+        <div class="rek-head" id="rek-head">Monitor &amp; Pembinaan Berkala</div>
+        <div class="rek-body" id="rek-body">Kontraktor memenuhi syarat minimum. Lanjutkan kontrak dengan syarat remedial training dan audit APD mingguan. Evaluasi ulang dalam 30 hari.</div>
+      </div>
+    </div>
+
+    <!-- TX SIMULATE -->
+    <div class="tx-panel">
+      <div class="tx-head">
+        <div class="s-dot"></div>
+        <div class="tx-head-label">SIMULATED BLOCKCHAIN TRANSACTION</div>
+      </div>
+      <div class="tx-body" id="tx-body">
+        <span class="tx-key">method </span><span class="tx-val">updateSafetyData()</span><br>
+        <span class="tx-key">k_score </span><span class="tx-val" id="tx-k">75</span><br>
+        <span class="tx-key">c_score </span><span class="tx-val" id="tx-c">80</span><br>
+        <span class="tx-key">incidents </span><span class="tx-val" id="tx-i">0</span><br>
+        <span class="tx-key">finalScore </span><span class="tx-val tx-ok" id="tx-score">62</span><br>
+        <span class="tx-key">status </span><span class="tx-ok">PENDING...</span>
+      </div>
+    </div>
+
+    <button class="sim-btn" onclick="simulateTx()">▲ SIMULATE TRANSACTION</button>
+
+  </div><!-- /result-panel -->
+
+</div><!-- /main -->
+
+<script>
+let incidents = 0;
+let blockNum = 21851204;
+let txTimer = null;
+
+const RISK_CONFIG = {
+  low:  { label:'◆ LOW RISK',      color:'var(--green)',  bg:'var(--green-dim)',  action:'Kontrak Disetujui',                body:'Kontraktor memenuhi dan melampaui standar HSSE Pertamina. Kontrak dapat diperpanjang langsung. Pertahankan performa ini sebagai benchmark tim.' },
+  med:  { label:'◆ MEDIUM RISK',   color:'var(--amber)',  bg:'var(--amber-dim)',  action:'Monitor & Pembinaan Berkala',       body:'Kontraktor memenuhi syarat minimum. Lanjutkan kontrak dengan syarat remedial training dan audit APD mingguan. Evaluasi ulang dalam 30 hari.' },
+  high: { label:'◆ HIGH RISK',     color:'var(--orange)', bg:'var(--orange-dim)', action:'Tindakan Korektif Segera',          body:'Kontrak ditangguhkan sementara. Kontraktor wajib menyerahkan rencana perbaikan dalam 7 hari dan menyelesaikan pelatihan keselamatan sebelum kembali beroperasi.' },
+  crit: { label:'◆ CRITICAL RISK', color:'var(--danger)',  bg:'var(--danger-dim)', action:'Kontrak Ditangguhkan',             body:'Kontraktor tidak memenuhi standar minimum HSSE. Kontrak dihentikan efektif segera. Seluruh personil wajib menjalani sertifikasi ulang sebelum dapat mengajukan kontrak baru.' },
+};
+
+function calcScore(k, c, i) {
+  const base = (k * 0.4) + (c * 0.4);
+  const pen = i * 10;
+  return { score: Math.max(0, Math.round(base - pen)), base, pen };
+}
+
+function getRisk(score) {
+  if (score >= 70) return 'low';
+  if (score >= 50) return 'med';
+  if (score >= 30) return 'high';
+  return 'crit';
+}
+
+function rndHex(n){ const h='0123456789abcdef'; let s=''; for(let i=0;i<n;i++) s+=h[Math.floor(Math.random()*16)]; return s; }
+
+function update() {
+  const k = +document.getElementById('sl-k').value;
+  const c = +document.getElementById('sl-c').value;
+  const i = incidents;
+  const { score, base, pen } = calcScore(k, c, i);
+  const riskKey = getRisk(score);
+  const rc = RISK_CONFIG[riskKey];
+
+  // Values
+  document.getElementById('val-k').textContent = k;
+  document.getElementById('val-c').textContent = c;
+  document.getElementById('val-i').textContent = i;
+  document.getElementById('penalty-val').textContent = '−' + pen + ' pts';
+
+  // Formula
+  document.getElementById('fk').textContent = k;
+  document.getElementById('fc').textContent = c;
+  document.getElementById('fi').textContent = i;
+  document.getElementById('fbase').textContent = base.toFixed(1);
+  document.getElementById('fbase2').textContent = base.toFixed(1);
+  document.getElementById('fpen').textContent = pen;
+  document.getElementById('fpen2').textContent = pen;
+  document.getElementById('fresult').textContent = score;
+  document.getElementById('fresult').style.color = rc.color;
+
+  // Big score
+  const bigEl = document.getElementById('big-score');
+  bigEl.textContent = score;
+  bigEl.style.color = rc.color;
+
+  // Ring
+  const circumference = 427;
+  const pct = Math.min(score / 80, 1);
+  const offset = circumference - (pct * circumference);
+  const ring = document.getElementById('ring-fill');
+  ring.style.strokeDashoffset = offset;
+  ring.style.stroke = rc.color;
+
+  // Glow
+  document.getElementById('score-display').style.setProperty('--score-glow', rc.color.replace(')', ',0.06)').replace('var(', 'rgba(').replace('--green','0,214,143').replace('--amber','255,165,0').replace('--orange','255,107,53').replace('--danger','255,59,59'));
+
+  // Badge
+  const badge = document.getElementById('risk-badge');
+  badge.textContent = rc.label;
+  badge.style.color = rc.color;
+  badge.style.background = rc.bg;
+  badge.style.borderColor = rc.color;
+
+  // Breakdown bars
+  document.getElementById('bar-k').style.width = (k * 0.4 / 40 * 100) + '%';
+  document.getElementById('bar-c').style.width = (c * 0.4 / 40 * 100) + '%';
+  document.getElementById('bar-p').style.width = Math.min(pen / 80 * 100, 100) + '%';
+  document.getElementById('bv-k').textContent = (k * 0.4).toFixed(1);
+  document.getElementById('bv-c').textContent = (c * 0.4).toFixed(1);
+  document.getElementById('bv-p').textContent = '−' + pen;
+
+  // Risk zones
+  ['low','med','high','crit'].forEach(r => {
+    const el = document.getElementById('rz-' + r);
+    if (r === riskKey) { el.classList.add('active'); el.style.background = RISK_CONFIG[r].bg; }
+    else { el.classList.remove('active'); el.style.background = 'transparent'; }
+  });
+
+  // Rekomendasi
+  document.getElementById('rek-card').style.borderColor = rc.color.replace(')', ',0.3)').replace('var(--','rgba(').replace('green','0,214,143').replace('amber','255,165,0').replace('orange','255,107,53').replace('danger','255,59,59');
+  document.getElementById('rek-card').style.background = rc.bg;
+  document.getElementById('rek-head').textContent = rc.action;
+  document.getElementById('rek-head').style.color = rc.color;
+  document.getElementById('rek-body').textContent = rc.body;
+
+  // TX preview
+  document.getElementById('tx-k').textContent = k;
+  document.getElementById('tx-c').textContent = c;
+  document.getElementById('tx-i').textContent = i;
+  document.getElementById('tx-score').textContent = score;
+
+  // Incident dots
+  const dots = document.querySelectorAll('.inc-dot');
+  dots.forEach((d, idx) => {
+    d.classList.toggle('active', idx < i);
+  });
+
+  // Incident num color
+  const incNum = document.getElementById('val-i');
+  incNum.style.color = i === 0 ? 'var(--green)' : i <= 2 ? 'var(--amber)' : i <= 4 ? 'var(--orange)' : 'var(--danger)';
+}
+
+function changeInc(delta) {
+  incidents = Math.max(0, Math.min(8, incidents + delta));
+  update();
+}
+
+function simulateTx() {
+  const k = +document.getElementById('sl-k').value;
+  const c = +document.getElementById('sl-c').value;
+  const i = incidents;
+  const { score } = calcScore(k, c, i);
+  const riskKey = getRisk(score);
+  const rc = RISK_CONFIG[riskKey];
+  const tx = '0x' + rndHex(40);
+
+  blockNum += Math.floor(Math.random() * 3) + 1;
+  document.getElementById('block-ticker').textContent = 'BLOCK #' + blockNum.toLocaleString('id-ID');
+
+  const tbody = document.getElementById('tx-body');
+  tbody.innerHTML = `
+    <span class="tx-key">method   </span><span class="tx-val">updateSafetyData()</span><br>
+    <span class="tx-key">k_score  </span><span class="tx-val">${k}</span><br>
+    <span class="tx-key">c_score  </span><span class="tx-val">${c}</span><br>
+    <span class="tx-key">incidents</span><span class="tx-val">${i}</span><br>
+    <span class="tx-key">finalScore </span><span style="color:${rc.color};">${score}</span><br>
+    <span class="tx-key">status   </span><span style="color:var(--amber);">BROADCASTING...</span>
+  `;
+
+  setTimeout(() => {
+    tbody.innerHTML = `
+      <span class="tx-key">tx_hash  </span><span class="tx-hash">${tx}</span><br>
+      <span class="tx-key">block    </span><span class="tx-val">#${blockNum.toLocaleString('id-ID')}</span><br>
+      <span class="tx-key">gas_used </span><span class="tx-val">${(Math.floor(Math.random()*20000)+45000).toLocaleString()}</span><br>
+      <span class="tx-key">finalScore </span><span style="color:${rc.color};">${score}</span><br>
+      <span class="tx-key">status   </span><span class="tx-ok">✓ CONFIRMED · IMMUTABLE</span>
+    `;
+  }, 1800);
+}
+
+// Block ticker animation
+setInterval(() => {
+  const el = document.getElementById('block-ticker');
+  el.style.opacity = '0.4';
+  setTimeout(() => { el.style.opacity = '1'; }, 200);
+}, 5000);
+
+// Slider fill via CSS custom prop
+document.querySelectorAll('input[type=range]').forEach(sl => {
+  function updateFill() {
+    const pct = (sl.value - sl.min) / (sl.max - sl.min) * 100;
+    sl.style.background = `linear-gradient(to right, ${sl.classList.contains('r-k') ? 'var(--cyan)' : sl.classList.contains('r-c') ? 'var(--gold)' : 'var(--red2)'} ${pct}%, var(--bg4) ${pct}%)`;
+  }
+  sl.addEventListener('input', updateFill);
+  updateFill();
+});
+
+update();
+</script>
+</body>
+</html>
